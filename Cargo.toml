@@ -46,6 +46,8 @@ write-fonts = "=0.52.0" # must be the sibling release to read-fonts
 wuff = "0.2"
 memmap2 = "0.9"
 skia-safe = { version = "0.158.0", features = ["textlayout", "webp", "svg"] }
+# writes PNGs the way browsers do when the `browserPng` export option is set
+png = "0.18"
 
 # vulkan
 ash = { version = "0.38.0", optional = true }
