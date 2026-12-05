@@ -80,6 +80,36 @@ describe("Typography", () => {
     assert(ctx.measureText("RR").actualBoundingBoxRight > upright)
   })
 
+  test("browserGlyphBounds", () => {
+    // Monoton has no bold face, so `bold` is synthesized; both modes measure at the actual size
+    let box = (spec, browser) => {
+      ctx.browserGlyphBounds = browser
+      ctx.font = `${spec} 80px Monoton`
+      let {actualBoundingBoxLeft, actualBoundingBoxRight, actualBoundingBoxAscent, actualBoundingBoxDescent} = ctx.measureText("R")
+      return [actualBoundingBoxLeft, actualBoundingBoxRight, actualBoundingBoxAscent, actualBoundingBoxDescent]
+    }
+    let measureAll = (order) => {
+      FontLibrary.reset() // start from empty glyph-bounds caches
+      FontLibrary.use([findFont("Monoton-Regular.woff")])
+      let out = {}
+      for (let [name, spec, browser] of order) out[name] = box(spec, browser)
+      return out
+    }
+
+    let [plain, fakeBold, plainBrowser, boldBrowser] = [["plain", "", false], ["fakeBold", "bold", false], ["plainBrowser", "", true], ["boldBrowser", "bold", true]]
+    let boldFirst = measureAll([fakeBold, plainBrowser, boldBrowser, plain])
+    let browserFirst = measureAll([plainBrowser, boldBrowser, fakeBold, plain])
+
+    // each box is the same no matter what was measured (and cached) before it
+    for (let name of ["plain", "fakeBold", "plainBrowser", "boldBrowser"]){
+      assert.deepEqual(boldFirst[name], browserFirst[name], name)
+    }
+
+    // faux bold widens the glyph in both modes
+    assert(boldFirst.fakeBold[1] > boldFirst.plain[1])
+    assert(boldFirst.boldBrowser[1] > boldFirst.plainBrowser[1])
+  })
+
   test("fontHinting", () => {
     // a face whose hinting instructions survive in the tracked woff2 subset
     FontLibrary.use("Montserrat", [findFont("montserrat-latin/montserrat-v30-latin-regular.woff2")])

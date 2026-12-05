@@ -280,7 +280,7 @@ impl Typesetter{
     let scale = font.size() / size;
 
     // get each glyph's outline bounds (empty for blank glyphs like spaces, None for glyphs without an outline)
-    let outlines = cached_glyph_bounds(face, size, fake_bold || browser, fake_italic, glyphs, |glyph| {
+    let outlines = cached_glyph_bounds(face, size, fake_bold, fake_italic, browser, glyphs, |glyph| {
       let font = font.with_size(size)?;
       font.get_path(glyph).map(|path| if browser { *path.bounds() } else { path.compute_tight_bounds() })
         .or_else(|| font.measure_text([glyph].as_slice(), None).1.is_empty().then(Rect::new_empty))
